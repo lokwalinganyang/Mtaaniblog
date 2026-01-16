@@ -1,0 +1,53 @@
+{% extends 'blog/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 border-end pe-lg-5">
+        
+        {% if featured_posts and not search_query %}
+        <div id="heroCarousel" class="carousel slide mb-5 shadow rounded overflow-hidden" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                {% for post in featured_posts %}
+                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    <img src="{{ post.headline_image.url }}" class="d-block w-100" style="height:400px; object-fit:cover; filter: brightness(60%);">
+                    <div class="carousel-caption text-start">
+                        <span class="badge bg-success mb-2">{{ post.category.name }}</span>
+                        <h2 class="fw-bold"><a href="{% url 'post_detail' post.slug %}" class="text-white text-decoration-none">{{ post.title }}</a></h2>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% for post in posts %}
+        <article class="row mb-5 pb-5 border-bottom align-items-center">
+            <div class="col-md-8">
+                <a href="{% url 'category_posts' post.category.id %}" class="text-success fw-bold text-uppercase small text-decoration-none">{{ post.category.name }}</a>
+                <h3 class="fw-bold mt-2"><a href="{% url 'post_detail' post.slug %}" class="text-dark text-decoration-none">{{ post.title }}</a></h3>
+                <p class="text-muted small">{{ post.created_at|date:"M d" }} • {{ post.reading_time }}</p>
+            </div>
+            <div class="col-md-4">
+                <img src="{{ post.headline_image.url }}" class="img-fluid rounded shadow-sm" style="height:150px; width:100%; object-fit:cover;">
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="col-lg-4 ps-lg-5">
+        {% if ad_sidebar %}
+        <div class="mb-5 text-center p-3 border rounded bg-white shadow-sm">
+            <span class="text-muted x-small d-block mb-2" style="font-size:10px;">ADVERT</span>
+            <a href="{{ ad_sidebar.link }}" target="_blank">
+                <img src="{{ ad_sidebar.image.url }}" class="img-fluid rounded" alt="Ad">
+            </a>
+        </div>
+        {% endif %}
+
+        <h5 class="fw-bold text-uppercase small border-bottom pb-2 mb-4">Trending</h5>
+        {% for cat in categories %}
+        <div class="mb-3"><a href="{% url 'category_posts' cat.id %}" class="text-dark text-decoration-none fw-bold small"># {{ cat.name }}</a></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

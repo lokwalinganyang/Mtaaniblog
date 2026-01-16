@@ -1,0 +1,70 @@
+{% extends 'blog/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-4">
+            <a href="{% url 'category_posts' post.category.id %}" class="text-success fw-bold text-decoration-none text-uppercase small">
+                {{ post.category.name }}
+            </a>
+            <h1 class="fw-bold display-5 my-3">{{ post.title }}</h1>
+            <p class="text-muted small fw-bold text-uppercase">
+                {{ post.created_at|date:"F d, Y" }} • <span class="text-success">{{ post.reading_time }}</span>
+            </p>
+        </div>
+
+        {% if post.headline_image %}
+        <img src="{{ post.headline_image.url }}" class="img-fluid rounded mb-4 shadow-sm" style="width: 100%; max-height: 450px; object-fit: cover;">
+        {% endif %}
+
+        <div class="fs-5 mb-5" style="line-height: 1.8; color: #222;">
+            {{ post.content|linebreaks }}
+        </div>
+
+        <div class="py-4 border-top border-bottom mb-5">
+            <h6 class="fw-bold text-uppercase small text-muted mb-3">Share this story:</h6>
+            <a href="https://api.whatsapp.com/send?text=Check out this story on Mtaani Blog: {{ post.title }} - {{ request.build_absolute_uri }}" 
+               class="btn btn-success fw-bold d-inline-flex align-items-center shadow-sm" 
+               target="_blank" 
+               style="background-color: #25D366; border: none; padding: 10px 25px; border-radius: 50px;">
+                <i class="bi bi-whatsapp me-2 fs-5"></i> 
+                SHARE ON WHATSAPP
+            </a>
+        </div>
+        <div class="my-5 p-3 text-center border-top border-bottom bg-light">
+    <p class="text-muted small mb-2">SPONSORED CONTENT</p>
+    <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded" style="height: 100px;">
+        <h5 class="fw-bold">Contact 07xx xxx xxx to Advertise Here</h5>
+    </div>
+</div>
+
+        <div class="container mt-5 pt-2">
+            <h4 class="fw-bold text-uppercase mb-4">Read Next in {{ post.category.name }}</h4>
+            <div class="row">
+                {% for related in related_posts %}
+                <div class="col-md-4 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        {% if related.headline_image %}
+                        <a href="{% url 'post_detail' related.slug %}">
+                            <img src="{{ related.headline_image.url }}" class="card-img-top rounded" style="height: 150px; object-fit: cover;">
+                        </a>
+                        {% endif %}
+                        <div class="card-body px-0">
+                            <h6 class="card-title">
+                                <a href="{% url 'post_detail' related.slug %}" class="text-dark text-decoration-none fw-bold">
+                                    {{ related.title|truncatechars:50 }}
+                                </a>
+                            </h6>
+                            <p class="small text-muted mb-0">{{ related.reading_time }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted small">No related stories in this category yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

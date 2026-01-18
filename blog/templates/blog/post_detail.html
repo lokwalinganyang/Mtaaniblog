@@ -37,6 +37,48 @@
         <h5 class="fw-bold">Contact 07xx xxx xxx to Advertise Here</h5>
     </div>
 </div>
+<div class="mt-5 pt-4 border-top">
+    <h4 class="fw-bold text-uppercase mb-4">
+        <i class="bi bi-chat-left-text me-2"></i> {{ comments.count }} Comments
+    </h4>
+
+    {% for comment in comments %}
+    <div class="mb-4 p-3 bg-light rounded shadow-sm">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold text-success">{{ comment.name }}</span>
+            <small class="text-muted">{{ comment.created_on|date:"M d, Y" }}</small>
+        </div>
+        <p class="mb-0 text-dark">{{ comment.body|linebreaks }}</p>
+    </div>
+    {% empty %}
+    <p class="text-muted italic">Be the first to comment on this street story!</p>
+    {% endfor %}
+
+    <div class="card border-0 shadow-sm mt-5 bg-white p-4">
+        {% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-success shadow-sm border-0" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+        <h5 class="fw-bold mb-3">Leave a Reply</h5>
+        <form method="post" class="mt-2">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-6">{{ comment_form.name }}</div>
+                <div class="col-md-6">{{ comment_form.email }}</div>
+                <div class="col-12">{{ comment_form.body }}</div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow-sm">
+                        POST COMMENT
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
 
         <div class="container mt-5 pt-2">
             <h4 class="fw-bold text-uppercase mb-4">Read Next in {{ post.category.name }}</h4>

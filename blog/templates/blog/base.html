@@ -1,38 +1,47 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Mtaani Blog{% endblock %}</title>
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto; background: #fff; color: #000; }
-        .navbar { border-bottom: 1px solid #eee; background: #fff !important; }
-        .navbar-brand { font-weight: 900; font-size: 1.8rem; color: #000 !important; letter-spacing: -1px; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto; 
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .navbar { border-bottom: 1px solid #eee; }
+        [data-bs-theme="dark"] .navbar { border-bottom: 1px solid #333; }
+        
+        .navbar-brand { font-weight: 900; font-size: 1.8rem; letter-spacing: -1px; }
         .text-green { color: #198754 !important; }
-        .nav-link { font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; color: #000 !important; }
-        footer { background: #111; color: #ccc; }
-        /* Ticker Animation Logic */
-        .ticker-wrapper {
-            white-space: nowrap;
-            overflow: hidden;
+        
+        .nav-link { font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+
+        /* Ticker Animation */
+        .ticker-wrapper { white-space: nowrap; overflow: hidden; }
+        .ticker-content { display: inline-block; padding-left: 100%; animation: ticker 30s linear infinite; }
+        .ticker-content:hover { animation-play-state: paused; }
+        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+        /* Theme Overrides */
+        [data-bs-theme="dark"] {
+            --bs-body-bg: #0f1111; 
+            --bs-body-color: #e0e0e0;
         }
 
-        .ticker-content {
-            display: inline-block;
-            padding-left: 100%;
-            animation: ticker 30s linear infinite;
-        }
+        [data-bs-theme="dark"] .card { background-color: #1a1c1d; border-color: #333; }
+        [data-bs-theme="dark"] .bg-light { background-color: #212529 !important; }
+        [data-bs-theme="dark"] .navbar-brand, [data-bs-theme="dark"] .nav-link { color: #fff !important; }
 
-        .ticker-content:hover {
-            animation-play-state: paused;
-        }
+        .form-control:focus { box-shadow: none; border: 1px solid #198754; }
 
-        @keyframes ticker {
-            0% { transform: translate3d(0, 0, 0); }
-            100% { transform: translate3d(-100%, 0, 0); }
-        }
+        .social-icon { transition: transform 0.3s ease, color 0.3s ease; display: inline-block; }
+        .social-icon:hover { transform: translateY(-5px); color: #198754 !important; }
     </style>
 </head>
 <body>
@@ -58,59 +67,117 @@
                 </li>
             </ul>
 
-            <form class="d-flex ms-auto" action="{% url 'index' %}" method="GET">
+            <form class="d-flex align-items-center ms-auto" action="{% url 'index' %}" method="GET">
                 <div class="input-group">
-                    <input class="form-control border-0 bg-light" type="search" name="q" placeholder="Search news..." aria-label="Search" value="{{ request.GET.q }}">
-                    <button class="btn btn-success fw-bold" type="submit">
-                        <i class="bi bi-search"></i>
-                    </button>
+                    <input class="form-control border-0 bg-light" type="search" name="q" placeholder="Search news..." value="{{ request.GET.q }}">
+                    <button class="btn btn-success fw-bold" type="submit"><i class="bi bi-search"></i></button>
                 </div>
+                <button class="btn btn-link nav-link shadow-none ms-3" id="themeToggle" type="button">
+                    <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+                </button>
             </form>
         </div>
     </div>
 </nav>
+
 <div class="container-fluid bg-dark py-2 mb-0 overflow-hidden">
     <div class="container d-flex align-items-center">
         <span class="badge bg-danger me-3 fw-bold shadow-sm" style="z-index: 10;">BREAKING</span>
         <div class="ticker-wrapper w-100">
             <div class="ticker-content">
                 {% for post in posts %}
-    <a href="{% url 'post_detail' post.slug %}" class="text-white text-decoration-none fw-bold me-5 small">
-        • {{ post.title|upper }}
-    </a>
-{% endfor %}
+                    <a href="{% url 'post_detail' post.slug %}" class="text-white text-decoration-none fw-bold me-5 small">
+                        • {{ post.title|upper }}
+                    </a>
+                {% endfor %}
             </div>
         </div>
     </div>
 </div>
-<div class="container mt-3 mb-3 text-center">
-    {% if ad_top %}
-        <a href="{{ ad_top.link }}" target="_blank">
-            <img src="{{ ad_top.image.url }}" class="img-fluid rounded shadow-sm" alt="Ad">
-        </a>
-    {% else %}
-        <div class="d-none d-md-block py-4 border rounded bg-light">
-            <span class="text-muted small">ADVERTISEMENT SPACE AVAILABLE</span>
-        </div>
+
+<div class="container mt-3">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
     {% endif %}
 </div>
 
-<div class="container mt-5">
-        {% block content %}{% endblock %}
-    </div>
+<div class="container mt-4">
+    {% block content %}{% endblock %}
+</div>
 
-    <footer class="pt-5 pb-4 mt-5 border-top">
-        <div class="container text-center">
-            <h4 class="fw-bold white mb-0">MTAANI<span class="text-green">BLOG</span></h4>
-            <p class="white text-decoration-none px-2 small fw-bold"">Voice of the Streets</p>
-            <div class="py-3">
-                <a href="{% url 'about' %}" class="white text-decoration-none px-2 small fw-bold">ABOUT</a>
-                <a href="{% url 'privacy' %}" class="white text-decoration-none px-2 small fw-bold">PRIVACY</a>
+<footer class="pt-5 pb-4 mt-5 border-top bg-dark text-white">
+    <div class="container">
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-6 text-center">
+                <h5 class="fw-bold mb-3 text-white">GET THE STREETS IN YOUR INBOX</h5>
+                <p class="small text-secondary mb-4">Sign up for the Mtaani Blog newsletter for the latest stories.</p>
+                
+                <form action="{% url 'newsletter_subscribe' %}" method="POST" class="d-flex shadow-sm">
+                    {% csrf_token %}
+                    <input type="email" name="email" class="form-control border-0 rounded-start-pill ps-4" placeholder="Enter your email" required style="height: 50px;">
+                    <button class="btn btn-success fw-bold px-4 rounded-end-pill" type="submit">JOIN</button>
+                </form>
             </div>
-            <p class="white text-decoration-none px-2 small fw-bold"">© 2026 Mtaani Blog. All rights reserved.</p>
         </div>
-    </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <div class="text-center">
+            <h4 class="fw-bold mb-0">MTAANI<span class="text-green">BLOG</span></h4>
+            <p class="small fw-bold mb-4">Voice of the Streets</p>
+
+            <div class="mb-4">
+                <div class="d-flex justify-content-center gap-4">
+                    <a href="#" class="text-white fs-4 social-icon"><i class="bi bi-facebook"></i></a>
+                    <a href="#" class="text-white fs-4 social-icon"><i class="bi bi-instagram"></i></a>
+                    <a href="#" class="text-white fs-4 social-icon"><i class="bi bi-twitter-x"></i></a>
+                    <a href="#" class="text-white fs-4 social-icon"><i class="bi bi-tiktok"></i></a>
+                </div>
+            </div>
+
+            <hr class="my-4 border-secondary opacity-25">
+
+            <div class="py-2">
+                <a href="{% url 'index' %}" class="text-white text-decoration-none px-2 small fw-bold">HOME</a>
+                <a href="#" class="text-white text-decoration-none px-2 small fw-bold">ABOUT</a>
+                <a href="#" class="text-white text-decoration-none px-2 small fw-bold">PRIVACY</a>
+                </div>
+            
+            <p class="small fw-bold opacity-75 mt-3">© 2026 Mtaani Blog. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const htmlElement = document.documentElement;
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    htmlElement.setAttribute('data-bs-theme', savedTheme);
+    updateIcon(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+        const currentTheme = htmlElement.getAttribute('data-bs-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        htmlElement.setAttribute('data-bs-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateIcon(newTheme);
+    });
+
+    function updateIcon(theme) {
+        if (theme === 'dark') {
+            themeIcon.classList.replace('bi-moon-stars-fill', 'bi-sun-fill');
+            themeIcon.style.color = '#ffca28'; 
+        } else {
+            themeIcon.classList.replace('bi-sun-fill', 'bi-moon-stars-fill');
+            themeIcon.style.color = 'inherit';
+        }
+    }
+</script>
 </body>
 </html>
